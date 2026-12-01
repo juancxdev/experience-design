@@ -18,6 +18,7 @@ FILES = (
     "references/penpot-resources.md",
     "references/resume-penpot.md",
     "references/prototype-verification.md",
+    "references/layout-quality.md",
     "references/wireframe-navigation.md",
     "references/navigation.example.json",
     "scripts/penpot_reconcile.py",

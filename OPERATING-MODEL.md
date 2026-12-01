@@ -47,6 +47,8 @@ El agente relaciona cada región y control con el flujo. Un control accionable n
 
 El wireframe puede seguir usando la biblioteca neutra. Penpot aporta jerarquía, auto layout, dimensiones y componentes; el contrato aporta intención, reglas, datos y accesibilidad. El agente muestra una comparación entre ambos: acciones sin control, controles sin acción, pantallas sin entrada, destinos ausentes y estados no representados. La persona revisa solo esas diferencias y las pantallas afectadas.
 
+Antes de multiplicar un componente neutro con texto, el agente ensaya una etiqueta larga y un ancho pertinente; la pieza debe distribuir el contenido mediante Flex o Grid y no recortarlo. Una biblioteca preexistente no queda exenta de esta comprobación. Véase [calidad de layout](references/layout-quality.md).
+
 ## 4. Wireframe → mockup
 
 Se elige primero una pantalla representativa. El agente busca sistema visual existente del proyecto; si no existe, propone una dirección y un conjunto pequeño de tokens. Aplica componentes visuales compatibles a esa pantalla para que el usuario pueda evaluar apariencia, densidad, jerarquía y legibilidad antes de expandirla.
@@ -56,6 +58,8 @@ La transformación se hace mediante un mapeo explícito `wireframe_element_id �
 La entrada, los destinos y las condiciones se copian de la revisión aceptada de `navigation.json`. Si el mockup requiere un cambio funcional, se vuelve a revisar ese contrato antes de actualizar sus enlaces.
 
 El mockup añade tokens, variantes, iconos, imágenes y contenido final o marcado como provisional. Cada valor visual puede venir de un sistema existente, una decisión del usuario o una propuesta del agente. El paquete de diseño de `packs/design/` es el lugar para validar tokens y componentes; no redefine el flujo.
+
+La sustitución visual puede romper el layout aunque conserve IDs y destinos. Antes de propagar un componente, se revisan Flex/Grid, sizing, padding y texto largo en la pantalla representativa. Después se exportan las pantallas afectadas y se comprueba que no haya recortes ni superposiciones. La revisión se repite cuando cambia la copia o el componente.
 
 ## 5. Mockup → prototipo
 

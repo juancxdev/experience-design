@@ -16,10 +16,10 @@ Ejecuta `python3 .opencode/skills/experience-design/scripts/wireframe_navigation
 ## En Penpot
 
 1. Crea un board por estado que tenga apariencia distinta y conserva su ID semántico. Registra `page_id` y `board_id` en el vínculo del caso.
-2. Usa componentes neutros y vincula cada control a su `action_id`. Identifícalo por componente y shape, no por la primera coincidencia de texto.
+2. Usa componentes neutros y vincula cada control a su `action_id`. Identifícalo por componente y shape, no por la primera coincidencia de texto. Antes de reutilizar piezas con texto, aplica la [puerta de autolayout y recortes](layout-quality.md).
 3. Conecta las pantallas en la **página del wireframe**. Fija el flow principal en `entry` y entradas secundarias en estados de error o vacío. Comprueba que el visor abra en la entrada y recorre la ruta principal con clics.
 4. Muestra al usuario el wireframe navegable y un resumen breve: inicio, pasos principales, bifurcaciones, retornos y controles aplazados. Incorpora sus correcciones en `navigation.json` y en Penpot. Registra la revisión aceptada. Si no se puede comprobar el visor, marca `viewer-unverified` y no digas que la navegación está probada.
 
 ## Traspaso al mockup
 
-El mockup consume la revisión aceptada de `navigation.json`. Conserva `entry`, IDs de estado/control/acción y destinos. Cambia presentación, componentes visuales y contenido. Si un cambio visual mueve un botón o sustituye su shape, conserva su ID semántico y vuelve a comprobar el enlace. Una modificación de destino o condición abre una revisión del wireframe antes de propagarse. El prototipo final añade fidelidad y pruebas, pero no descubre por primera vez qué pantalla sigue a cada acción.
+El mockup consume la revisión aceptada de `navigation.json`. Conserva `entry`, IDs de estado/control/acción y destinos. Cambia presentación, componentes visuales y contenido. Si un cambio visual mueve un botón o sustituye su shape, conserva su ID semántico y vuelve a comprobar el enlace **y el layout con texto variable**. Una modificación de destino o condición abre una revisión del wireframe antes de propagarse. El prototipo final añade fidelidad y pruebas, pero no descubre por primera vez qué pantalla sigue a cada acción.

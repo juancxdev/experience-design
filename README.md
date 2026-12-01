@@ -1,6 +1,6 @@
 # experience-design
 
-Skill para pasar de una idea a un **wireframe con navegación definida**, mockup y prototipo en Penpot. El boceto previo es opcional. La navegación se guarda en `navigation.json`, se valida y se revisa antes del mockup.
+Skill para pasar de una idea a un **wireframe con navegación definida**, mockup y prototipo en Penpot. El boceto previo es opcional. La navegación se guarda en `navigation.json`, se valida y se revisa antes del mockup. Los componentes reutilizables con texto deben usar layout flexible y pasar una inspección de recortes antes de propagarse.
 
 ## Instalación rápida en OpenCode
 
