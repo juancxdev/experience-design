@@ -33,12 +33,12 @@ Los scripts de verificación leen `mcp.servers.penpot.url` del `opencode.json` d
 
 ## Elegir Penpot
 
-- **Penpot Cloud / MCP remoto:** configuración más simple cuando está disponible en la cuenta. Sigue el flujo oficial de integración y conexión. No guardes claves en `opencode.json`; usa OAuth.
+- **Penpot Cloud / MCP remoto oficial:** es el destino buscado por esta skill, pero está **bloqueado en la cuenta/versiones probadas el 2026-12-01**. No se habilita para diseño solo porque `opencode mcp list` muestre conexión. Requiere un `execute_code` real exitoso.
 - **Penpot propio en VPS:** despliega la pila oficial de Penpot con Docker Compose, dominio y TLS; después configura el MCP correspondiente. Esta skill solo necesita la URL MCP y la sesión del archivo, no controlar dónde vive Penpot.
-- **MCP local con un archivo Penpot Cloud:** ruta alternativa comprobada cuando el MCP remoto falla. El archivo sigue alojado en Cloud, mientras el servidor MCP y el plugin se ejecutan en la máquina del usuario. Sigue los pasos de abajo.
+- **MCP local con un archivo Penpot Cloud:** experimento alternativo comprobado. El archivo sigue alojado en Cloud, mientras el servidor MCP y el plugin se ejecutan en la máquina del usuario. **No cumple el requisito de usar el MCP remoto oficial**. Sigue los pasos de abajo solo si el usuario elige expresamente ese modo.
 - **Penpot local de desarrollo:** puede requerir servidor MCP y un puente WebSocket específico del entorno. `scripts/penpot-mcp-forward.sh` es solo para el laboratorio de NextHarness; no es una dependencia de instalación general.
 
-Separar el frontend de Penpot en Netlify y el backend en un VPS requeriría adaptar el proxy del frontend, las rutas de API, el WebSocket y el exporter; la configuración oficial ya integra esos servicios. Para una instalación fácil, empieza con Cloud o con toda la pila en el VPS. Esa es una recomendación de despliegue, no una limitación demostrada de Netlify.
+Separar el frontend de Penpot en Netlify y el backend en un VPS requeriría adaptar el proxy del frontend, las rutas de API, el WebSocket y el exporter; la configuración oficial ya integra esos servicios. El despliegue propio no corrige el servidor remoto de Penpot Cloud. Esa es una observación de alcance, no una limitación demostrada de Netlify.
 
 ### Penpot Cloud con OpenCode
 
@@ -73,6 +73,8 @@ Autoriza la conexión en el navegador cuando Penpot la solicite. Luego, en Penpo
 Guarda `PENPOT_MCP_KEY` fuera del repositorio y hazla llegar al proceso OpenCode; no pegues la URL con clave en prompts, logs ni commits. El instalador **rechaza deliberadamente** una URL con `userToken`; configura esta alternativa aparte. La clave usada durante la prueba tenía caducidad y no forma parte de la skill.
 
 **Puerta de funcionamiento:** antes de crear páginas, pide al agente ejecutar `tools["penpot"].execute_code({code: "return 1 + 1;"})` y comprobar que el resultado sea `2`. `opencode mcp list` conectado y `MCP connected` en la pestaña no bastaron en la prueba del MCP **remoto** de Cloud: `execute_code` devolvió un error de compatibilidad de Plugin API (`penpot.waitForSave`), incluso tras recargar y reconectar. En ese estado el agente debe detener las escrituras en Penpot. El MCP local con un archivo Cloud sí pasó esta puerta y creó una pantalla sencilla. Consulta [el registro de ambas pruebas](references/penpot-resources.md#penpot-cloud-prueba-real-del-2026-12-01).
+
+El bloqueo remoto no es un problema de expiración de clave: se reprodujo con una clave recién generada y una sesión de archivo conectada. El [código oficial del manejador MCP](https://github.com/penpot/penpot/blob/develop/mcp/packages/plugin/src/task-handlers/ExecuteCodeTaskHandler.ts) exige `penpot.waitForSave` antes de ejecutar el código. La versión Cloud observada fue 2.19.5; su Plugin API no incorpora ese método. La salida depende de que Penpot publique una pareja compatible de frontend/runtime y MCP remoto, y se confirma repitiendo el preflight, no instalando de nuevo esta skill.
 
 ### Alternativa funcional: MCP local con archivo en Cloud
 
