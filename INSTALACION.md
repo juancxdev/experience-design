@@ -35,6 +35,7 @@ Los scripts de verificación leen `mcp.servers.penpot.url` del `opencode.json` d
 
 - **Penpot Cloud / MCP remoto:** configuración más simple cuando está disponible en la cuenta. Sigue el flujo oficial de integración y conexión. No guardes claves en `opencode.json`; usa OAuth.
 - **Penpot propio en VPS:** despliega la pila oficial de Penpot con Docker Compose, dominio y TLS; después configura el MCP correspondiente. Esta skill solo necesita la URL MCP y la sesión del archivo, no controlar dónde vive Penpot.
+- **MCP local con un archivo Penpot Cloud:** ruta alternativa comprobada cuando el MCP remoto falla. El archivo sigue alojado en Cloud, mientras el servidor MCP y el plugin se ejecutan en la máquina del usuario. Sigue los pasos de abajo.
 - **Penpot local de desarrollo:** puede requerir servidor MCP y un puente WebSocket específico del entorno. `scripts/penpot-mcp-forward.sh` es solo para el laboratorio de NextHarness; no es una dependencia de instalación general.
 
 Separar el frontend de Penpot en Netlify y el backend en un VPS requeriría adaptar el proxy del frontend, las rutas de API, el WebSocket y el exporter; la configuración oficial ya integra esos servicios. Para una instalación fácil, empieza con Cloud o con toda la pila en el VPS. Esa es una recomendación de despliegue, no una limitación demostrada de Netlify.
@@ -71,7 +72,19 @@ Autoriza la conexión en el navegador cuando Penpot la solicite. Luego, en Penpo
 
 Guarda `PENPOT_MCP_KEY` fuera del repositorio y hazla llegar al proceso OpenCode; no pegues la URL con clave en prompts, logs ni commits. El instalador **rechaza deliberadamente** una URL con `userToken`; configura esta alternativa aparte. La clave usada durante la prueba tenía caducidad y no forma parte de la skill.
 
-**Puerta de funcionamiento:** antes de crear páginas, pide al agente ejecutar `tools["penpot"].execute_code({code: "return 1 + 1;"})` y comprobar que el resultado sea `2`. `opencode mcp list` conectado y `MCP connected` en la pestaña no bastaron en la prueba Cloud: `execute_code` devolvió un error de compatibilidad de Plugin API (`penpot.waitForSave`), incluso tras recargar y reconectar. En ese estado la creación de UI por MCP **no está verificada** y el agente debe detener las escrituras en Penpot. Consulta [el registro de prueba](references/penpot-resources.md#penpot-cloud-prueba-real-del-2026-12-01).
+**Puerta de funcionamiento:** antes de crear páginas, pide al agente ejecutar `tools["penpot"].execute_code({code: "return 1 + 1;"})` y comprobar que el resultado sea `2`. `opencode mcp list` conectado y `MCP connected` en la pestaña no bastaron en la prueba del MCP **remoto** de Cloud: `execute_code` devolvió un error de compatibilidad de Plugin API (`penpot.waitForSave`), incluso tras recargar y reconectar. En ese estado el agente debe detener las escrituras en Penpot. El MCP local con un archivo Cloud sí pasó esta puerta y creó una pantalla sencilla. Consulta [el registro de ambas pruebas](references/penpot-resources.md#penpot-cloud-prueba-real-del-2026-12-01).
+
+### Alternativa funcional: MCP local con archivo en Cloud
+
+La [guía oficial](https://help.penpot.app/mcp/) permite usar el servidor MCP local con archivos abiertos en Penpot Cloud. En la máquina donde está el navegador, con Node.js y `corepack` disponibles, inicia:
+
+```sh
+npx -y @penpot/mcp@stable
+```
+
+Deja ese proceso abierto. En un archivo de `https://design.penpot.app`, abre **Plugins → Load from URL**, instala `http://localhost:4400/manifest.json`, acepta los permisos que muestra Penpot, abre **Penpot MCP Plugin** y pulsa **Connect MCP Server**. Puede aparecer una solicitud del navegador para acceder a servicios locales. En el proyecto de OpenCode configura `mcp.servers.penpot` como servidor `remote` con URL `http://localhost:4401/mcp` (o los puertos que hayas configurado), sin clave Cloud. Comprueba `opencode mcp list`, ejecuta el preflight `return 1 + 1;`, verifica el `file_id` y solo entonces escribe.
+
+En la prueba de 2026-12-01, `@penpot/mcp@stable` 2.15.4 mostró una advertencia de versión frente a Penpot Cloud 2.19.5, pero creó y releyó una UI móvil que persistió tras recargar. Esta combinación aún requiere validación por caso para funciones más complejas. El paquete necesitó `corepack` y la aprobación de builds de `esbuild` y `sharp` en ese entorno; la instalación, por tanto, **no es todavía de un solo paso en todas las máquinas**. Si los puertos por defecto están ocupados, configura tanto el puerto MCP y WebSocket como `WS_URI` del plugin; un plugin que dice «Connected» puede estar enlazado a otro servidor local. [Detalle de la prueba](references/penpot-resources.md#penpot-cloud-prueba-real-del-2026-12-01).
 
 Si `opencode mcp list` no muestra `penpot` conectado, completa la autenticación desde `/mcps` en OpenCode o repite `opencode mcp auth penpot`. Si MCP no figura en **Integrations**, verifica primero la disponibilidad que muestra esa cuenta; no asumas que pagar es la solución.
 
