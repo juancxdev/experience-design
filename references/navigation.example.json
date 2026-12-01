@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "entry": "auth.login#ready",
+  "states": [
+    {"id": "auth.login#ready"},
+    {"id": "auth.login#error", "scenario_entry": true},
+    {"id": "home#ready", "terminal": true}
+  ],
+  "controls": [
+    {"id": "auth.login.submit", "on": "auth.login#ready", "kind": "button", "label": "Entrar", "action_id": "login.submit"},
+    {"id": "auth.login#error.submit", "on": "auth.login#error", "kind": "button", "label": "Reintentar", "action_id": "login.submit"}
+  ],
+  "transitions": [
+    {"id": "T1", "control_id": "auth.login.submit", "to": "home#ready", "guard": "credentials.valid"},
+    {"id": "T2", "control_id": "auth.login.submit", "to": "auth.login#error", "guard": "credentials.invalid"},
+    {"id": "T3", "control_id": "auth.login#error.submit", "to": "home#ready", "guard": "credentials.valid"}
+  ]
+}
