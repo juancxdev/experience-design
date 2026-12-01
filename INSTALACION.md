@@ -8,9 +8,9 @@ Publica como repositorio propio **solo los archivos del ZIP de esta skill**; dej
 
 La persona abre su proyecto en OpenCode y escribe:
 
-> Instala la skill `experience-design` para **este proyecto** desde `https://github.com/USUARIO/REPOSITORIO`. Revisa su `README.md` y `scripts/install.py`, clona el repositorio temporalmente y ejecuta el instalador con `--project` apuntando a este proyecto. No cambies mi configuración global. Verifica que OpenCode detecte `experience-design` y dime si todavía falta conectar Penpot. No empieces a diseñar hasta que te dé la idea.
+> Instala la skill `experience-design` para **este proyecto** desde `https://github.com/juancxdev/experience-design`. Revisa su `README.md` y `scripts/install.py`, clona el repositorio temporalmente y ejecuta el instalador con `--project` apuntando a este proyecto. No cambies mi configuración global. Verifica que OpenCode detecte `experience-design` y dime si todavía falta conectar Penpot. No empieces a diseñar hasta que te dé la idea.
 
-Sustituye la URL por la del repositorio publicado. Esta instrucción instala la skill; **no presupone** una URL MCP común para todos. Cuando la persona tenga Penpot Cloud u otro servidor, configura `penpot` con la URL real y su autenticación mediante OpenCode. Penpot requiere conectar la pestaña del archivo incluso con MCP remoto. [Guía oficial de Penpot MCP](https://help.penpot.app/mcp/).
+Esta instrucción instala la skill; **no presupone** una URL MCP común para todos. Cuando la persona tenga Penpot Cloud u otro servidor, configura `penpot` con la URL real y su autenticación mediante OpenCode. Penpot requiere conectar la pestaña del archivo incluso con MCP remoto. [Guía oficial de Penpot MCP](https://help.penpot.app/mcp/).
 
 ## Instalación manual en OpenCode
 
@@ -39,9 +39,9 @@ Los scripts de verificación leen `mcp.servers.penpot.url` del `opencode.json` d
 
 Separar el frontend de Penpot en Netlify y el backend en un VPS requeriría adaptar el proxy del frontend, las rutas de API, el WebSocket y el exporter; la configuración oficial ya integra esos servicios. Para una instalación fácil, empieza con Cloud o con toda la pila en el VPS. Esa es una recomendación de despliegue, no una limitación demostrada de Netlify.
 
-### Penpot Cloud gratuito con OpenCode
+### Penpot Cloud con OpenCode
 
-Penpot publica su MCP como gratuito y su plan Cloud Professional como gratuito. El costo del modelo de IA elegido en OpenCode es independiente. En [Penpot Cloud](https://design.penpot.app), abre **Your account → Integrations → MCP Server** para comprobar que esté disponible; actívalo si aparece desactivado. También puede activarse durante el inicio de sesión OAuth del cliente.
+Penpot publica su MCP y su plan Cloud Professional como gratuitos. El costo del modelo de IA elegido en OpenCode es independiente. En [Penpot Cloud](https://design.penpot.app), abre **Your account → Integrations → MCP Server** para comprobar que esté disponible; actívalo si aparece desactivado. También puede activarse durante el inicio de sesión OAuth del cliente.
 
 Desde el proyecto que usará la skill, configura el servidor **sin clave en la URL**:
 
@@ -51,7 +51,27 @@ opencode mcp auth penpot
 opencode mcp list
 ```
 
-Autoriza la conexión en el navegador cuando Penpot la solicite. Luego, en Penpot Cloud, usa **MCP → Connect** en la pestaña del dashboard o del archivo que el agente vaya a leer. La conexión OAuth del cliente y la conexión de la pestaña son pasos diferentes. Una prueba inicial segura en OpenCode es: «Carga `@experience-design` y lee por MCP el `file_id` y las páginas del archivo conectado; no escribas todavía».
+Autoriza la conexión en el navegador cuando Penpot la solicite. Luego, en Penpot Cloud, usa **MCP → Connect** en la pestaña del dashboard o del archivo que el agente vaya a leer. La conexión OAuth del cliente y la conexión de la pestaña son pasos diferentes. Una prueba inicial segura en OpenCode es: «Carga `@experience-design`, ejecuta por MCP `return 1 + 1;` y solo si devuelve `2`, lee el `file_id` y las páginas del archivo conectado; no escribas todavía».
+
+**Compatibilidad observada el 2026-12-01:** OpenCode 2.1.1 falló en `opencode mcp auth penpot` antes del consentimiento OAuth (`JSON Parse error: Unrecognized token '<'`). La alternativa oficial es una clave MCP creada en **Your account → Integrations → MCP Server**. Para que la clave no quede en el repositorio, configura el servidor del proyecto con una variable de entorno (OpenCode sustituye `{env:...}` dentro de la URL; esto se comprobó con `opencode mcp list`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "penpot": {
+        "type": "remote",
+        "url": "https://design.penpot.app/mcp/stream?userToken={env:PENPOT_MCP_KEY}",
+        "oauth": false
+      }
+    }
+  }
+}
+```
+
+Guarda `PENPOT_MCP_KEY` fuera del repositorio y hazla llegar al proceso OpenCode; no pegues la URL con clave en prompts, logs ni commits. El instalador **rechaza deliberadamente** una URL con `userToken`; configura esta alternativa aparte. La clave usada durante la prueba tenía caducidad y no forma parte de la skill.
+
+**Puerta de funcionamiento:** antes de crear páginas, pide al agente ejecutar `tools["penpot"].execute_code({code: "return 1 + 1;"})` y comprobar que el resultado sea `2`. `opencode mcp list` conectado y `MCP connected` en la pestaña no bastaron en la prueba Cloud: `execute_code` devolvió un error de compatibilidad de Plugin API (`penpot.waitForSave`), incluso tras recargar y reconectar. En ese estado la creación de UI por MCP **no está verificada** y el agente debe detener las escrituras en Penpot. Consulta [el registro de prueba](references/penpot-resources.md#penpot-cloud-prueba-real-del-2026-12-01).
 
 Si `opencode mcp list` no muestra `penpot` conectado, completa la autenticación desde `/mcps` en OpenCode o repite `opencode mcp auth penpot`. Si MCP no figura en **Integrations**, verifica primero la disponibilidad que muestra esa cuenta; no asumas que pagar es la solución.
 
