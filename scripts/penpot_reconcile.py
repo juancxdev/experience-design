@@ -22,7 +22,10 @@ def mcp_url():
     if project_config.is_file():
         try:
             config = json.loads(project_config.read_text())
-            configured = config.get("mcp", {}).get("servers", {}).get("penpot", {}).get("url")
+            mcp = config.get("mcp", {})
+            configured = mcp.get("penpot", {}).get("url")
+            if not configured:
+                configured = mcp.get("servers", {}).get("penpot", {}).get("url")
             if configured:
                 return configured
         except (OSError, ValueError, AttributeError):

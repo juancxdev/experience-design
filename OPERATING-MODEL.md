@@ -21,15 +21,19 @@ flowchart LR
 
 Para esta primera integración hay dos entradas operativas: idea nueva y reanudación de un archivo Penpot creado con esta skill. La segunda conserva contrato, IDs y baseline. Un diseño externo sin estos vínculos exige un proceso de adopción futuro; no se presenta como reanudación certificada. Si hay una UI en código o un producto legacy, el agente puede analizarlo, pero eso no queda cubierto por la prueba Penpot de este módulo.
 
+**Responsabilidad de la conexión:** el agente trabaja el flujo y propone el nombre del archivo. Cuando se inicia la etapa visual, la persona crea y abre el archivo en Penpot Cloud, o abre el ya vinculado si reanuda, y pulsa `MCP → Connect` en esa pestaña. El agente verifica la sesión y el `file_id` mediante MCP antes de dibujar. No se exige automatización del navegador para esta integración.
+
 ## 1. Idea → flujo
 
 **Entrada:** frase, conversación, brief, capturas, archivo de diseño o producto existente. El agente identifica actor, objetivo, punto de entrada, pasos, datos, salidas y casos de error. Para una idea como «al ingresar va a Home», propone al menos `Login`, acción `Ingresar`, destino `Home` y la pregunta de qué ocurre si falla el acceso; no inventa que ya existe autenticación.
 
-**Vista para la persona:** tabla breve de pasos y diagrama legible, con condiciones y preguntas pendientes. El usuario puede corregirlo en la conversación. Después puede editar un mapa visual si le resulta más cómodo.
+**Vista para la persona:** el agente muestra por defecto un esquema de flechas y ramas en el chat/terminal, con condiciones y preguntas pendientes. Lo guarda simultáneamente en `design/experience/<caso>/FLOW.md`, con un diagrama Mermaid renderizable y una tabla técnica de transiciones. El usuario puede corregirlo en la conversación; cada revisión actualiza ambas vistas. No hace falta Penpot en esta etapa. Un mapa visual en Penpot es opcional si luego aporta valor.
 
 **Salida para el agente:** grafo tipado con IDs estables: `screen`, `state`, `action`, `transition`, `guard`, `result`. Cada arista distingue `observed`, `inferred` y `confirmed`. El flujo puede mostrar una rama incompleta sin perderse en una imagen. El agente no pasa a crear pantallas como si el flujo estuviera aceptado hasta recibir una aceptación explícita de la revisión concreta.
 
 La primera representación visual puede ser Mermaid generado desde el grafo. Un mapa en Penpot es opcional: resulta útil para editar espacialmente, pero sus flechas se importan como propuestas hasta reconciliarlas con el grafo. Esto evita exigir que el usuario sepa dibujar para empezar.
+
+`STATUS.md` junto a `FLOW.md` indica la etapa alcanzada, la revisión y los artefactos que la respaldan. La aceptación del flujo se vincula a una respuesta explícita del usuario y a la revisión que vio; el archivo de estado por sí solo no constituye aprobación. Cuando el usuario pide continuar o crear la navegación, el agente consulta ese estado. Si el flujo aceptado aún no tiene wireframe, comprueba la sesión de Penpot y crea el wireframe al quedar conectada; no exige que el usuario conozca el nombre de la etapa. Véase [flujo y continuidad](references/flow-and-continuity.md).
 
 ## 2. Flujo → boceto
 

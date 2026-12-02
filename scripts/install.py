@@ -15,7 +15,10 @@ FILES = (
     "README.md",
     "OPERATING-MODEL.md",
     "INSTALACION.md",
+    "GUIA-TALLER.md",
     "references/penpot-resources.md",
+    "references/penpot-manual-setup.md",
+    "references/flow-and-continuity.md",
     "references/resume-penpot.md",
     "references/prototype-verification.md",
     "references/layout-quality.md",
@@ -40,14 +43,14 @@ def plan(project: Path, url: Optional[str] = None, update: bool = False):
     target = project / ".opencode" / "skills" / "experience-design"
     config_path = project / "opencode.json"
     if url and (project / "opencode.jsonc").exists() and not config_path.exists():
-        raise ValueError("Project uses opencode.jsonc; add MCP with 'opencode mcp add penpot --url ...' and rerun after checking the resulting config")
+        raise ValueError("Project uses opencode.jsonc; add mcp.penpot manually or use a JSON opencode.json, then rerun the installer")
     config = None
     if url and config_path.exists():
         try:
             config = json.loads(config_path.read_text())
         except (OSError, json.JSONDecodeError) as exc:
             raise ValueError(
-                f"Cannot safely merge {config_path}; use a JSON opencode.json or add MCP with 'opencode mcp add penpot --url {url}'"
+                f"Cannot safely merge {config_path}; use a JSON opencode.json or add mcp.penpot manually"
             ) from exc
         if not isinstance(config, dict):
             raise ValueError("opencode.json root must be an object")
@@ -57,13 +60,15 @@ def plan(project: Path, url: Optional[str] = None, update: bool = False):
         mcp = config.get("mcp", {})
         if not isinstance(mcp, dict):
             raise ValueError("opencode.json mcp must be an object")
-        servers = mcp.get("servers", {})
-        if not isinstance(servers, dict):
-            raise ValueError("opencode.json mcp.servers must be an object")
-        existing = servers.get("penpot")
+        legacy_servers = mcp.get("servers")
+        if legacy_servers is not None and not isinstance(legacy_servers, dict):
+            raise ValueError("opencode.json mcp.servers must be an object when present")
+        existing = mcp.get("penpot")
+        if existing is None and isinstance(legacy_servers, dict):
+            existing = legacy_servers.get("penpot")
         desired = {"type": "remote", "url": url}
         if existing is not None and existing != desired:
-            raise ValueError("A different mcp.servers.penpot already exists; resolve it manually")
+            raise ValueError("A different mcp.penpot already exists; resolve it manually")
     for relative in FILES:
         if not (source / relative).is_file():
             raise ValueError(f"Missing package file: {relative}")
@@ -72,7 +77,15 @@ def plan(project: Path, url: Optional[str] = None, update: bool = False):
             raise ValueError(f"Existing skill file differs: {dest}; update manually")
     if url:
         config.setdefault("$schema", "https://opencode.ai/config.json")
-        config.setdefault("mcp", {}).setdefault("servers", {})["penpot"] = desired
+        mcp = config.setdefault("mcp", {})
+        # OpenCode 2.1.x reads servers directly under `mcp`. Older examples
+        # used `mcp.servers`; migrate that legacy container while preserving
+        # other configured servers.
+        legacy_servers = mcp.pop("servers", None)
+        if isinstance(legacy_servers, dict):
+            for name, server in legacy_servers.items():
+                mcp.setdefault(name, server)
+        mcp["penpot"] = desired
     return source, target, config_path, config
 
 
